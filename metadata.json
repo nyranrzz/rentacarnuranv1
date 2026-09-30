@@ -1,0 +1,6 @@
+{
+  "name": "Nuran Rent a Car",
+  "description": "Azərbaycanda premium, etibarlı və rahat avtomobil kirayəsi platforması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
