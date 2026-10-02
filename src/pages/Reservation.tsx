@@ -1,6 +1,13 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { locations } from '../data/mockData';
+import {
+  comingSoonLocations,
+  isBakuLocation,
+  isComingSoonLocation,
+  locations,
+  type HandoverMode,
+} from '../data/mockData';
+import { HandoverChoice } from '../components/ui/HandoverChoice';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowLeft, Check, ChevronRight, Download, MessageCircle } from 'lucide-react';
 import { DateField } from '../components/ui/DateField';
@@ -10,6 +17,7 @@ import { useLanguage } from '../i18n';
 import { useCars } from '../hooks/useCars';
 import { business } from '../config/business';
 import { calculatePrice, calculateRentalDays } from '../lib/pricing';
+import { createId } from '../lib/id';
 import {
   generateBookingReference,
   isCarAvailableForDates,
@@ -43,14 +51,23 @@ export function Reservation() {
   const [formError, setFormError] = useState('');
   const bookingReference = useRef(generateBookingReference());
   const lastPayload = useRef<BookingPayload | null>(null);
+  // Each date box anchors (and forwards taps from) the calendar it opens.
+  const pickupCellRef = useRef<HTMLDivElement>(null);
+  const returnCellRef = useRef<HTMLDivElement>(null);
 
   const [dates, setDates] = useState({
     pickup: searchParams.get('pickup') || '',
     return: searchParams.get('return') || '',
   });
-  const [pickupLocation, setPickupLocation] = useState(
-    searchParams.get('location') || locations[0]
+  const [pickupLocation, setPickupLocation] = useState(() => {
+    const requested = searchParams.get('location') || '';
+    return requested && !isComingSoonLocation(requested) ? requested : locations[0];
+  });
+  // Baku only: collect at the branch (free) or have the car delivered.
+  const [handover, setHandover] = useState<HandoverMode>(() =>
+    searchParams.get('handover') === 'address' ? 'address' : 'branch'
   );
+  const [deliveryAddress, setDeliveryAddress] = useState('');
   const [personalInfo, setPersonalInfo] = useState({
     firstName: '',
     lastName: '',
@@ -75,8 +92,10 @@ export function Reservation() {
     return car.available && isCarAvailableForDates(car.id, dates.pickup, dates.return);
   }, [car, dates.pickup, dates.return]);
 
+  const isBaku = isBakuLocation(pickupLocation);
+  const delivered = isBaku && handover === 'address';
   const price = car
-    ? calculatePrice(car, Math.max(days, 1), services)
+    ? calculatePrice(car, Math.max(days, 1), services, { addressDelivery: delivered })
     : null;
 
   if (!car || !price) {
@@ -124,14 +143,19 @@ export function Reservation() {
   const validateCurrentStep = (): boolean => {
     setFormError('');
     if (step === 1) {
-      const errors = validateDateStep({
-        pickup: dates.pickup,
-        return: dates.return,
-        location: pickupLocation,
-        minimumRentalDays: car.minimumRentalDays,
-        isAvailable: available,
-      });
-      setFieldErrors({ ...errors });
+      const errors: Record<string, string | undefined> = {
+        ...validateDateStep({
+          pickup: dates.pickup,
+          return: dates.return,
+          location: pickupLocation,
+          minimumRentalDays: car.minimumRentalDays,
+          isAvailable: available,
+        }),
+      };
+      if (delivered && deliveryAddress.trim().length < 5) {
+        errors.address = 'Çatdırılma ünvanı tələb olunur.';
+      }
+      setFieldErrors(errors);
       return !hasErrors(errors);
     }
     if (step === 2) {
@@ -161,6 +185,8 @@ export function Reservation() {
         reference: bookingReference.current,
         car,
         pickupLocation,
+        handover: isBaku ? handover : undefined,
+        deliveryAddress: delivered ? deliveryAddress.trim() : undefined,
         pickupDate: dates.pickup,
         returnDate: dates.return,
         personal: personalInfo,
@@ -171,11 +197,13 @@ export function Reservation() {
       lastPayload.current = payload;
 
       saveBooking({
-        id: crypto.randomUUID(),
+        id: createId(),
         reference: payload.reference,
         carId: car.id,
         carLabel: `${car.brand} ${car.model}`,
         pickupLocation,
+        handover: isBaku ? handover : undefined,
+        deliveryAddress: delivered ? deliveryAddress.trim() : undefined,
         pickupDate: dates.pickup,
         returnDate: dates.return,
         firstName: personalInfo.firstName.trim(),
@@ -272,7 +300,7 @@ export function Reservation() {
   const errorClass = 'mt-1 text-xs text-red-400';
 
   return (
-    <div className="pt-24 pb-20 bg-background min-h-screen">
+    <div className="pt-24 pb-12 bg-background min-h-screen md:pb-16">
       <div className="container mx-auto px-4 md:px-6 max-w-6xl">
         <button
           onClick={() => navigate(-1)}
@@ -318,13 +346,25 @@ export function Reservation() {
                           </label>
                           <select
                             value={pickupLocation}
-                            onChange={(e) => setPickupLocation(e.target.value)}
+                            onChange={(e) => {
+                              setPickupLocation(e.target.value);
+                              // Branch vs address only exists in Baku.
+                              if (!isBakuLocation(e.target.value)) {
+                                setHandover('branch');
+                                setDeliveryAddress('');
+                              }
+                            }}
                             className={inputClass}
                             required
                           >
                             {locations.map((loc) => (
-                              <option key={loc} value={loc}>
+                              <option
+                                key={loc}
+                                value={loc}
+                                disabled={comingSoonLocations.includes(loc)}
+                              >
                                 {translate(loc)}
+                                {comingSoonLocations.includes(loc) ? ` (${t('Tezliklə')})` : ''}
                               </option>
                             ))}
                           </select>
@@ -340,7 +380,43 @@ export function Reservation() {
                             </span>
                           </p>
                         </div>
-                        <div className={cn(inputClass, 'relative')}>
+
+                        {/* Baku handover: free at the branch, or delivered to
+                            an address for a flat fee. */}
+                        {isBaku && (
+                          <div className="md:col-span-2">
+                            <HandoverChoice
+                              variant="card"
+                              value={handover}
+                              onChange={setHandover}
+                            />
+                            {handover === 'address' && (
+                              <div className="mt-4">
+                                <label className="block text-sm font-medium text-text-muted mb-2">
+                                  {t('Çatdırılma ünvanı')}
+                                </label>
+                                <input
+                                  type="text"
+                                  value={deliveryAddress}
+                                  onChange={(e) => setDeliveryAddress(e.target.value)}
+                                  placeholder="Bakı, Nizami küç. 25"
+                                  className={inputClass}
+                                />
+                                {fieldErrors.address && (
+                                  <p className={errorClass}>{resolveError(fieldErrors.address)}</p>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        <div
+                          ref={pickupCellRef}
+                          onClick={(e) => {
+                            if ((e.target as HTMLElement).closest('button')) return;
+                            e.currentTarget.querySelector('button')?.click();
+                          }}
+                          className={cn(inputClass, 'relative cursor-pointer')}
+                        >
                           <DateField
                             label={t('Götürmə tarixi')}
                             value={dates.pickup}
@@ -351,18 +427,27 @@ export function Reservation() {
                               })
                             }
                             min={todayISO()}
+                            anchorRef={pickupCellRef}
                             required
                           />
                           {fieldErrors.pickup && (
                             <p className={errorClass}>{resolveError(fieldErrors.pickup)}</p>
                           )}
                         </div>
-                        <div className={cn(inputClass, 'relative')}>
+                        <div
+                          ref={returnCellRef}
+                          onClick={(e) => {
+                            if ((e.target as HTMLElement).closest('button')) return;
+                            e.currentTarget.querySelector('button')?.click();
+                          }}
+                          className={cn(inputClass, 'relative cursor-pointer')}
+                        >
                           <DateField
                             label={t('Qaytarma tarixi')}
                             value={dates.return}
                             onChange={(value) => setDates({ ...dates, return: value })}
                             min={dates.pickup ? addDaysISO(dates.pickup, 1) : todayISO()}
+                            anchorRef={returnCellRef}
                             required
                           />
                           {fieldErrors.return && (
@@ -544,6 +629,14 @@ export function Reservation() {
                         <div>
                           <div className="text-sm text-text-muted mb-1">{t('Məkan')}</div>
                           <div className="font-bold">{translate(pickupLocation)}</div>
+                          {isBaku && (
+                            <div className="mt-1 text-sm text-text-muted">
+                              {t(
+                                handover === 'address' ? 'Ünvana təslim' : 'Filialdan götürmə'
+                              )}
+                              {delivered && deliveryAddress ? ` · ${deliveryAddress}` : ''}
+                            </div>
+                          )}
                         </div>
                         {flightNumber && (
                           <>
@@ -621,6 +714,12 @@ export function Reservation() {
                   <div className="flex justify-between">
                     <span className="text-text-muted">{t('Əlavə xidmətlər')}</span>
                     <span className="font-bold">{price.servicesTotal} AZN</span>
+                  </div>
+                )}
+                {price.deliveryFee > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-text-muted">{t('Ünvana təslim haqqı')}</span>
+                    <span className="font-bold">{price.deliveryFee} AZN</span>
                   </div>
                 )}
                 <div className="flex justify-between">

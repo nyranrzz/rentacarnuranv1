@@ -16,7 +16,7 @@ export function ServicesPage() {
   ];
 
   return (
-    <div className="pt-24 pb-20 bg-background min-h-screen">
+    <div className="pt-24 pb-12 bg-background min-h-screen md:pb-16">
       <div className="container mx-auto px-4 md:px-6 max-w-5xl">
         <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">{t('Xidmətlər')}</h1>
         <p className="text-lg text-text-muted mb-10 max-w-2xl">

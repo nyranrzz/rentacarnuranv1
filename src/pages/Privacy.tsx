@@ -23,7 +23,7 @@ export function Privacy() {
   ];
 
   return (
-    <div className="pt-24 pb-20 bg-background min-h-screen">
+    <div className="pt-24 pb-12 bg-background min-h-screen md:pb-16">
       <div className="container mx-auto px-4 md:px-6 max-w-3xl">
         <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">{t('Məxfilik Siyasəti')}</h1>
         <p className="text-sm text-text-muted mb-10">

@@ -13,7 +13,7 @@ export function About() {
   ];
 
   return (
-    <div className="pt-24 pb-20 bg-background min-h-screen">
+    <div className="pt-24 pb-12 bg-background min-h-screen md:pb-16">
       <div className="container mx-auto px-4 md:px-6 max-w-5xl">
         <p className="text-primary text-sm font-semibold uppercase tracking-widest mb-3">{business.name}</p>
         <h1 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">{t('Haqqımızda')}</h1>

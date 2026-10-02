@@ -14,11 +14,12 @@ import {
   type StoredBooking,
 } from '../lib/bookings';
 import { useLanguage } from '../i18n';
+import { createId } from '../lib/id';
 
 const AUTH_KEY = 'nuran-admin-auth';
 
 const emptyCar = (): Car => ({
-  id: crypto.randomUUID(),
+  id: createId(),
   brand: '',
   model: '',
   year: new Date().getFullYear(),
@@ -64,7 +65,9 @@ export function Admin() {
 
   const login = (e: FormEvent) => {
     e.preventDefault();
-    if (password === business.adminPassword) {
+    // The password arrives as a build-time env var and is compared in the
+    // browser: a gate for the owner, not authentication. See business.admin.
+    if (business.admin.password && password === business.admin.password) {
       sessionStorage.setItem(AUTH_KEY, '1');
       setAuthed(true);
       setAuthError('');
@@ -105,9 +108,26 @@ export function Admin() {
     setEditing(null);
   };
 
+  if (!business.admin.enabled) {
+    return (
+      <div className="pt-32 pb-16 min-h-screen flex items-center justify-center px-4">
+        <meta name="robots" content="noindex" />
+        <div className="w-full max-w-md rounded-3xl border border-border-subtle bg-surface p-8 text-center">
+          <h1 className="text-2xl font-bold mb-2">{t('Admin panel')}</h1>
+          <p className="text-sm text-text-muted">
+            {t(
+              'Admin panel hazırda deaktivdir. Aktivləşdirmək üçün VITE_ADMIN_ENABLED=true və VITE_ADMIN_PASSWORD təyin edin.'
+            )}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (!authed) {
     return (
-      <div className="pt-32 pb-20 min-h-screen flex items-center justify-center px-4">
+      <div className="pt-32 pb-16 min-h-screen flex items-center justify-center px-4">
+        <meta name="robots" content="noindex" />
         <form onSubmit={login} className="w-full max-w-md rounded-3xl border border-border-subtle bg-surface p-8">
           <h1 className="text-2xl font-bold mb-2">{t('Admin panel')}</h1>
           <p className="text-sm text-text-muted mb-6">
@@ -124,13 +144,19 @@ export function Admin() {
           <button type="submit" className="w-full rounded-xl bg-primary text-background py-3 font-bold">
             {t('Daxil ol')}
           </button>
+          <p className="mt-4 text-xs leading-relaxed text-text-muted">
+            {t(
+              'Bu panel yalnız bu brauzerdəki məlumatları göstərir. Server tərəfli giriş nəzarəti hələ qurulmayıb.'
+            )}
+          </p>
         </form>
       </div>
     );
   }
 
   return (
-    <div className="pt-24 pb-20 bg-background min-h-screen">
+    <div className="pt-24 pb-16 bg-background min-h-screen">
+      <meta name="robots" content="noindex" />
       <div className="container mx-auto px-4 md:px-6 max-w-6xl">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div>

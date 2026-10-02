@@ -5,6 +5,7 @@ import { CheckCircle2, Settings, Users, Fuel, ArrowRight, ArrowLeft } from 'luci
 import { useLanguage } from '../i18n';
 import { useCars } from '../hooks/useCars';
 import { isCarAvailableForDates } from '../lib/bookings';
+import { CtaLink } from '../components/ui/Button';
 
 export function CarDetails() {
   const { t } = useLanguage();
@@ -13,7 +14,11 @@ export function CarDetails() {
   const location = useLocation();
   const cars = useCars();
   const car = cars.find(c => c.id === id);
-  const [mainImage, setMainImage] = useState(car?.images[0] || '');
+  // Stored as "which image did the user pick", not as the image itself: moving
+  // from /cars/1 to /cars/2 reuses this component, and a copied URL would then
+  // show the previous car's photo.
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const mainImage = selectedImage ?? car?.images[0] ?? '';
   const params = new URLSearchParams(location.search);
   const pickup = params.get('pickup') || '';
   const returnDate = params.get('return') || '';
@@ -32,7 +37,7 @@ export function CarDetails() {
   }
 
   return (
-    <div className="pt-24 pb-20 bg-background min-h-screen">
+    <div className="pt-24 pb-36 bg-background min-h-screen md:pb-16">
       <div className="container mx-auto px-4 md:px-6">
         <button onClick={() => navigate('/cars')} className="text-text-muted hover:text-text-main flex items-center gap-2 mb-8 transition-colors">
           <ArrowLeft className="w-4 h-4" /> {t('Avtomobillərə qayıt')}
@@ -52,7 +57,7 @@ export function CarDetails() {
               {car.images.map((img, idx) => (
                 <button 
                   key={idx}
-                  onClick={() => setMainImage(img)}
+                  onClick={() => setSelectedImage(img)}
                   className={`relative w-24 md:w-32 aspect-[4/3] rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
                     mainImage === img ? 'border-primary' : 'border-transparent opacity-60 hover:opacity-100'
                   }`}
@@ -156,6 +161,33 @@ export function CarDetails() {
               <ArrowRight className="w-5 h-5" />
             </Link>
           </div>
+        </div>
+      </div>
+
+      {/* Sticky booking bar (mobile only): once the thumb has scrolled past the
+          main button, price and action stay within reach. `data-sticky-cta`
+          also nudges the floating WhatsApp button up so they never overlap. */}
+      <div
+        data-sticky-cta=""
+        className="sticky-cta fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
+      >
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-lg font-bold leading-tight text-primary">
+              {car.pricePerDay} AZN
+              <span className="ml-1 text-xs font-normal text-text-muted">/ {t('gün')}</span>
+            </div>
+            <div className="truncate text-[11px] text-text-muted">
+              {car.brand} {car.model}
+            </div>
+          </div>
+          <CtaLink
+            to={`/reservation/${car.id}${location.search}`}
+            className="!px-5 !py-3 text-[13px]"
+            event="reserve_from_sticky_bar"
+          >
+            {t('Rezervasiya et')}
+          </CtaLink>
         </div>
       </div>
     </div>

@@ -15,6 +15,17 @@ const FALLBACK =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect fill="#151515" width="800" height="600"/><text x="50%" y="50%" fill="#A0A0A0" font-family="sans-serif" font-size="22" text-anchor="middle">Nuran Rent a Car</text></svg>`
   );
 
+/**
+ * Image with a graceful load state.
+ *
+ * While the bytes are in flight the element shows a slow diagonal shimmer over
+ * its dark surface, so a slow CDN reads as "loading" instead of a dead black
+ * rectangle. Once the image paints it cross-fades from soft-focus to sharp —
+ * the cheap version of a blur-up placeholder, with no extra bytes to download.
+ *
+ * Both effects are CSS animations, so `prefers-reduced-motion` collapses them
+ * to the final state automatically.
+ */
 export function MediaImage({
   src,
   alt,
@@ -22,10 +33,11 @@ export function MediaImage({
   loading = 'lazy',
   fetchPriority,
 }: MediaImageProps) {
-  const [failed, setFailed] = useState(false);
+  const [state, setState] = useState<'loading' | 'loaded' | 'failed'>('loading');
+
   return (
     <img
-      src={failed ? FALLBACK : src}
+      src={state === 'failed' ? FALLBACK : src}
       alt={alt}
       loading={loading}
       decoding="async"
@@ -33,8 +45,14 @@ export function MediaImage({
       width={800}
       height={600}
       fetchPriority={fetchPriority}
-      onError={() => setFailed(true)}
-      className={cn('bg-surface', className)}
+      onLoad={() => setState('loaded')}
+      onError={() => setState('failed')}
+      className={cn(
+        'bg-surface',
+        state === 'loading' && 'img-loading',
+        state === 'loaded' && 'img-reveal',
+        className
+      )}
     />
   );
 }

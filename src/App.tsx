@@ -3,28 +3,31 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
 import { ScrollToTop } from './components/utils/ScrollToTop';
 import { LanguageProvider } from './i18n';
+import { PageLoader } from './components/utils/PageLoader';
 import { MotionConfig } from 'motion/react';
+import { routeLoaders } from './routes';
+import { business } from './config/business';
 
 // Route-level code splitting: each page ships as its own chunk, so the initial
 // bundle stays small and navigating never parses code the user hasn't opened.
-const Home = lazy(() => import('./pages/Home').then((m) => ({ default: m.Home })));
-const Cars = lazy(() => import('./pages/Cars').then((m) => ({ default: m.Cars })));
-const CarDetails = lazy(() => import('./pages/CarDetails').then((m) => ({ default: m.CarDetails })));
-const Reservation = lazy(() => import('./pages/Reservation').then((m) => ({ default: m.Reservation })));
-const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
-const ServicesPage = lazy(() => import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage })));
-const FAQ = lazy(() => import('./pages/FAQ').then((m) => ({ default: m.FAQ })));
-const Contact = lazy(() => import('./pages/Contact').then((m) => ({ default: m.Contact })));
-const Terms = lazy(() => import('./pages/Terms').then((m) => ({ default: m.Terms })));
-const Privacy = lazy(() => import('./pages/Privacy').then((m) => ({ default: m.Privacy })));
-const Admin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.Admin })));
+// The loaders live in ./routes so the prefetcher can warm the same chunks.
+const Home = lazy(routeLoaders['/']);
+const Cars = lazy(routeLoaders['/cars']);
+const CarDetails = lazy(routeLoaders['/cars/:id']);
+const Reservation = lazy(routeLoaders['/reservation/:id']);
+const About = lazy(routeLoaders['/about']);
+const ServicesPage = lazy(routeLoaders['/services']);
+const FAQ = lazy(routeLoaders['/faq']);
+const Contact = lazy(routeLoaders['/contact']);
+const Terms = lazy(routeLoaders['/terms']);
+const Privacy = lazy(routeLoaders['/privacy']);
+const Admin = lazy(routeLoaders['/admin']);
 const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })));
 
+// While a route chunk is still loading, show the branded loader instead of a
+// blank dark screen — no white flash and no "did it freeze?" moment.
 function RouteFallback() {
-  // Matches the app's dark background so lazy loads never flash white.
-  return (
-    <div className="min-h-[70vh] bg-background" role="status" aria-busy="true" />
-  );
+  return <PageLoader />;
 }
 
 export default function App() {
@@ -115,14 +118,18 @@ export default function App() {
                   </Suspense>
                 }
               />
-              <Route
-                path="admin"
-                element={
-                  <Suspense fallback={<RouteFallback />}>
-                    <Admin />
-                  </Suspense>
-                }
-              />
+              {/* The admin chunk is only rendered when the deployment opts in
+                  (VITE_ADMIN_ENABLED), so a public build never even loads it. */}
+              {business.admin.enabled && (
+                <Route
+                  path="admin"
+                  element={
+                    <Suspense fallback={<RouteFallback />}>
+                      <Admin />
+                    </Suspense>
+                  }
+                />
+              )}
               <Route
                 path="*"
                 element={

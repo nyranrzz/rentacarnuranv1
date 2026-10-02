@@ -7,16 +7,60 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <meta name="theme-color" content="#050505" />
+    <!-- Installable on a phone home screen (PWA). -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
     <!-- Preconnect to the image CDN so the hero starts downloading sooner -->
     <link rel="preconnect" href="https://images.pexels.com" />
     <!-- The LCP image: preload it before the JS bundle parses -->
     <link rel="preload" as="image" href="https://images.pexels.com/photos/3802510/pexels-photo-3802510.jpeg?auto=compress&cs=tinysrgb&w=2000" fetchpriority="high" />
-    <title>Nuran Rent a Car — Avtomobil icarəsi</title>
-    <meta name="description" content="Bakıda və Azərbaycanda etibarlı avtomobil icarəsi. Səyahətiniz üçün uyğun avtomobili seçin və onlayn rezervasiya edin." />
+    <title>Nuran Rent a Car — Bakıda premium avtomobil icarəsi</title>
+    <meta name="description" content="Bakıda premium avtomobil icarəsi. Avtomobilinizi seçin, tarixləri qeyd edin və bir neçə dəqiqə ərzində onlayn rezerv edin. Aeroporta çatdırılma və 7/24 dəstək." />
     <meta property="og:title" content="Nuran Rent a Car" />
-    <meta property="og:description" content="Bakıda və Azərbaycanda etibarlı avtomobil icarəsi." />
+    <meta property="og:description" content="Bakıda premium avtomobil icarəsi. Avtomobilinizi seçin və onlayn rezerv edin." />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="az_AZ" />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <!--
+      Structured data: tells Google this is a car-rental business in Baku and
+      gives it the price range, opening hours and contact points to surface in
+      local results. Keep in sync with src/config/business.ts.
+    -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "AutoRental",
+        "name": "Nuran Rent a Car",
+        "description": "Bakıda və Azərbaycanda premium avtomobil icarəsi, aeroporta çatdırılma və 7/24 dəstək.",
+        "areaServed": { "@type": "Country", "name": "Azərbaycan" },
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Heydər Əliyev prospekti 100",
+          "addressLocality": "Bakı",
+          "addressCountry": "AZ"
+        },
+        "telephone": "+994 50 123 45 67",
+        "email": "info@nuranrentacar.az",
+        "priceRange": "70-600 AZN",
+        "currenciesAccepted": "AZN",
+        "openingHoursSpecification": {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday"
+          ],
+          "opens": "00:00",
+          "closes": "23:59"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

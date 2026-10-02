@@ -1,17 +1,26 @@
 import type { Car, ReservationDetails } from '../types';
-import { mockCars } from '../data/mockData';
+import { mockCars, type HandoverMode } from '../data/mockData';
 
 const BOOKINGS_KEY = 'nuran-bookings';
 const CARS_KEY = 'nuran-cars-v2';
 const BOOKINGS_EVENT = 'nuran-bookings-changed';
 const CARS_EVENT = 'nuran-cars-changed';
 
+/**
+ * A booking as kept in this browser's localStorage. It holds personal data
+ * (name, phone, email, licence/ID), so it must stay on the customer's device —
+ * nothing here is ever uploaded, and the admin panel only sees its own browser.
+ * A server-side store with real access control is the next step.
+ */
 export interface StoredBooking extends ReservationDetails {
   id: string;
   reference: string;
   createdAt: string;
   carLabel: string;
   flightNumber?: string;
+  /** Baku only: `branch` (free) or `address` (flat delivery fee). */
+  handover?: HandoverMode;
+  deliveryAddress?: string;
   discountPercent?: number;
   discountAmount?: number;
 }
@@ -27,7 +36,13 @@ function readJson<T>(key: string, fallback: T): T {
 }
 
 function writeJson(key: string, value: unknown, event: string) {
-  localStorage.setItem(key, JSON.stringify(value));
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Quota exceeded, or storage blocked (private mode / hardened browser).
+    // Never let a persistence failure break the booking flow — the WhatsApp
+    // and Formspree paths still carry the booking to the team.
+  }
   window.dispatchEvent(new Event(event));
 }
 

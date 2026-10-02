@@ -1,4 +1,5 @@
 import { business } from '../config/business';
+import { handoverOptions, type HandoverMode } from '../data/mockData';
 import type { Car } from '../types';
 import type { PriceBreakdown, ServicesSelection } from './pricing';
 
@@ -6,6 +7,9 @@ export interface BookingPayload {
   reference: string;
   car: Car;
   pickupLocation: string;
+  /** Only set for Baku: branch pick-up (free) or delivery to an address. */
+  handover?: HandoverMode;
+  deliveryAddress?: string;
   pickupDate: string;
   returnDate: string;
   personal: {
@@ -36,6 +40,10 @@ export function buildWhatsAppBookingMessage(payload: BookingPayload): string {
     `*Avtomobil:* ${payload.car.brand} ${payload.car.model} (${payload.car.year})`,
     `*Tarixlər:* ${payload.pickupDate} → ${payload.returnDate} (${payload.price.days} gün)`,
     `*Məkan:* ${payload.pickupLocation}`,
+    payload.handover
+      ? `*Təhvil:* ${handoverOptions.find((option) => option.id === payload.handover)?.label}`
+      : null,
+    payload.deliveryAddress ? `*Ünvan:* ${payload.deliveryAddress}` : null,
     payload.flightNumber ? `*Uçuş №:* ${payload.flightNumber}` : null,
     '',
     `*Müştəri:* ${payload.personal.firstName} ${payload.personal.lastName}`,
@@ -50,6 +58,7 @@ export function buildWhatsAppBookingMessage(payload: BookingPayload): string {
       : null,
     `*İcarə:* ${payload.price.rentalTotal} AZN`,
     `*Əlavə xidmətlər:* ${payload.price.servicesTotal} AZN`,
+    payload.price.deliveryFee ? `*Ünvana təslim:* ${payload.price.deliveryFee} AZN` : null,
     `*Cəmi:* ${payload.price.total} AZN`,
     `*Depozit:* ${payload.price.deposit} AZN (götürəndə)`,
   ];
@@ -75,6 +84,10 @@ export async function submitToFormspree(payload: BookingPayload): Promise<boolea
         pickupDate: payload.pickupDate,
         returnDate: payload.returnDate,
         location: payload.pickupLocation,
+        handover: payload.handover
+          ? handoverOptions.find((option) => option.id === payload.handover)?.label
+          : '',
+        deliveryAddress: payload.deliveryAddress || '',
         flightNumber: payload.flightNumber || '',
         name: `${payload.personal.firstName} ${payload.personal.lastName}`,
         phone: payload.personal.phone,

@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -149,9 +150,11 @@ interface RangeProps {
 export function DateRangeFields({ pickup, returnDate, onPickup, onReturn }: RangeProps) {
   const { t } = useLanguage();
   return (
-    // Two independent bordered cells on every breakpoint — no shared divider,
-    // no forced 50% widths, so the calendars can never overlap or crowd.
-    <div className="grid flex-1 grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+    // Two independent bordered cells, side by side from the smallest phone up:
+    // keeping them on one row is what lets the hero's search bar — Axtar
+    // included — stay above the fold. Each cell has its own short, truncated
+    // value, so narrow columns never crowd or clip.
+    <div className="grid flex-1 grid-cols-2 gap-2 md:gap-3">
       <DateCell
         label={t('Götürmə tarixi')}
         value={pickup}
@@ -186,12 +189,20 @@ function DateCell({
   min?: string;
 }) {
   const cellRef = useRef<HTMLDivElement>(null);
+  // The whole bordered cell opens the calendar: taps on the icon or the empty
+  // padding are forwarded to the field's own trigger, so only taps that land
+  // on the trigger itself are left to it (no double toggle).
+  const openFromCell = (event: MouseEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest('button')) return;
+    cellRef.current?.querySelector('button')?.click();
+  };
   return (
     <div
       ref={cellRef}
-      className="flex items-center gap-3 rounded-xl border border-border-subtle bg-surface-light p-3.5 transition-colors focus-within:border-primary/40"
+      onClick={openFromCell}
+      className="flex cursor-pointer items-center gap-2 rounded-xl border border-border-subtle bg-surface-light p-2.5 transition-colors focus-within:border-primary/40 md:gap-3 md:p-3.5"
     >
-      <Calendar className="h-5 w-5 shrink-0 text-primary" />
+      <Calendar className="h-4 w-4 shrink-0 text-primary md:h-5 md:w-5" />
       <DateField
         label={label}
         value={value}

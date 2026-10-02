@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
-import { Check, ChevronDown, MapPin } from 'lucide-react';
+import { Check, ChevronDown, Clock, MapPin } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useLanguage } from '../../i18n';
 import { Popover } from './Popover';
@@ -14,6 +14,11 @@ interface SelectFieldProps {
   className?: string;
   /** Element the list hangs from; defaults to the field itself. */
   anchorRef?: RefObject<HTMLElement | null>;
+  /**
+   * Options that are shown but cannot be picked (e.g. pick-up points that are
+   * not open yet). They get a muted "coming soon" treatment.
+   */
+  disabledOptions?: readonly string[];
 }
 
 /**
@@ -33,12 +38,17 @@ export function SelectField({
   required,
   className,
   anchorRef,
+  disabledOptions,
 }: SelectFieldProps) {
-  const { translate } = useLanguage();
+  const { t, translate } = useLanguage();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const listId = useId();
+
+  const isDisabled = (option: string) => disabledOptions?.includes(option) ?? false;
+  // Only pickable options participate in keyboard navigation.
+  const selectable = options.filter((option) => !isDisabled(option));
 
   const focusOption = (index: number) => {
     const items = panelRef.current?.querySelectorAll<HTMLButtonElement>('[data-option]');
@@ -47,7 +57,7 @@ export function SelectField({
     items[target].focus();
   };
 
-  const selectedIndex = options.indexOf(value);
+  const selectedIndex = selectable.indexOf(value);
 
   const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -57,11 +67,11 @@ export function SelectField({
       // The panel commits synchronously with this event, so the next frame can
       // already focus an option.
       requestAnimationFrame(() =>
-        focusOption(event.key === 'ArrowDown' ? Math.max(selectedIndex, 0) : options.length - 1)
+        focusOption(event.key === 'ArrowDown' ? Math.max(selectedIndex, 0) : selectable.length - 1)
       );
       return;
     }
-    focusOption(event.key === 'ArrowDown' ? (selectedIndex || 0) + 1 : options.length - 1);
+    focusOption(event.key === 'ArrowDown' ? (selectedIndex || 0) + 1 : selectable.length - 1);
   };
 
   const onPanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -131,6 +141,24 @@ export function SelectField({
         >
           {options.map((option) => {
             const active = option === value;
+            const disabled = isDisabled(option);
+            if (disabled) {
+              return (
+                <div
+                  key={option}
+                  role="option"
+                  aria-disabled="true"
+                  aria-selected={false}
+                  className="flex min-h-11 w-full cursor-not-allowed items-center gap-2.5 rounded-xl px-3 text-left text-sm text-text-muted/50"
+                >
+                  <Clock className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{translate(option)}</span>
+                  <span className="shrink-0 rounded-full border border-border-subtle px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-text-muted">
+                    {t('Tezliklə')}
+                  </span>
+                </div>
+              );
+            }
             return (
               <button
                 key={option}

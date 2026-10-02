@@ -1,4 +1,5 @@
 import { Car } from '../types';
+import { business } from '../config/business';
 
 const img = (id: number, extra = '') =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1200${extra}`;
@@ -165,24 +166,52 @@ export const locations = [
   'Qəbələ şəhəri',
 ];
 
-export const destinations = [
+/**
+ * Pick-up points that are not serving yet but will open in the future. Kept
+ * visible in the selector so customers can see they are coming, but they can
+ * never be chosen.
+ */
+export const comingSoonLocations = ['Gəncə şəhəri', 'Qəbələ şəhəri'];
+
+export const isComingSoonLocation = (name: string) => comingSoonLocations.includes(name);
+
+/**
+ * Baku is the only city where the customer can choose *how* the car reaches
+ * them: collect it at the branch for free, or have it delivered to an address
+ * for a flat fee.
+ */
+export const BAKU_LOCATION = 'Bakı şəhəri';
+
+export const isBakuLocation = (name: string) => name === BAKU_LOCATION;
+
+export type HandoverMode = 'branch' | 'address';
+
+export interface HandoverOption {
+  id: HandoverMode;
+  /** Azerbaijani source label — translate with `t()` where it is rendered. */
+  label: string;
+  /** One-line sales pitch shown in the roomier variant. */
+  description: string;
+  fee: number;
+}
+
+export const handoverOptions: HandoverOption[] = [
   {
-    name: 'Bakı',
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Baku_view.jpg/1280px-Baku_view.jpg',
+    id: 'branch',
+    label: 'Filialdan götürmə',
+    description: 'Filialımızdan götürün — əlavə ödəniş yoxdur.',
+    fee: 0,
   },
   {
-    name: 'Qəbələ',
-    image: 'https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&w=800',
-  },
-  {
-    name: 'Şəki',
-    image: 'https://images.pexels.com/photos/460672/pexels-photo-460672.jpeg?auto=compress&cs=tinysrgb&w=800',
-  },
-  {
-    name: 'Quba',
-    image: 'https://images.pexels.com/photos/417173/pexels-photo-417173.jpeg?auto=compress&cs=tinysrgb&w=800',
+    id: 'address',
+    label: 'Ünvana təslim',
+    description: 'Avtomobili göstərdiyiniz ünvana çatdırırıq.',
+    fee: business.servicePrices.addressDelivery,
   },
 ];
+
+// The old photo-card destination list is gone: the destinations section now
+// renders the map (see AzerbaijanMap), so those image URLs were dead weight.
 
 export const HERO_IMAGE =
   'https://images.pexels.com/photos/3802510/pexels-photo-3802510.jpeg?auto=compress&cs=tinysrgb&w=2000';

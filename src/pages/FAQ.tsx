@@ -36,7 +36,7 @@ export function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <div className="pt-24 pb-20 bg-background min-h-screen">
+    <div className="pt-24 pb-12 bg-background min-h-screen md:pb-16">
       <div className="container mx-auto px-4 md:px-6 max-w-3xl">
         <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">{t('FAQ')}</h1>
         <p className="text-text-muted mb-10">
@@ -50,14 +50,24 @@ export function FAQ() {
                 <button
                   type="button"
                   onClick={() => setOpen(isOpen ? null : index)}
+                  aria-expanded={isOpen}
                   className="w-full flex items-center justify-between gap-4 p-5 text-left"
                 >
                   <span className="font-semibold text-text-main">{t(item.q)}</span>
-                  <ChevronDown className={cn('w-5 h-5 text-primary shrink-0 transition-transform', isOpen && 'rotate-180')} />
+                  <ChevronDown className={cn('w-5 h-5 text-primary shrink-0 transition-transform duration-300', isOpen && 'rotate-180')} />
                 </button>
-                {isOpen && (
-                  <div className="px-5 pb-5 text-sm text-text-muted leading-relaxed">{t(item.a)}</div>
-                )}
+                {/* grid-rows 0fr → 1fr animates to the answer's natural height,
+                    so it slides open and closed instead of popping in. */}
+                <div
+                  className={cn(
+                    'grid transition-[grid-template-rows,opacity] duration-300 ease-out',
+                    isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                  )}
+                >
+                  <div className="overflow-hidden">
+                    <div className="px-5 pb-5 text-sm text-text-muted leading-relaxed">{t(item.a)}</div>
+                  </div>
+                </div>
               </div>
             );
           })}

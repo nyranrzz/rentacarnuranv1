@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { CarCard } from '../cars/CarCard';
-import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '../../i18n';
 import { useCars } from '../../hooks/useCars';
+import { PrefetchLink } from '../ui/PrefetchLink';
 
 const categories = ['Hamısı', 'Economy', 'Sedan', 'SUV', 'Luxury', 'Sport', 'Electric'];
 
@@ -17,21 +17,24 @@ export function FeaturedCars() {
       : cars.filter((car) => car.category === activeCategory).slice(0, 6);
 
   return (
-    <section className="py-20 bg-background">
+    <section className="py-14 bg-background md:py-16">
       <div className="container mx-auto px-4 md:px-6">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
+        <div className="flex flex-col md:flex-row justify-between items-end mb-6 gap-4">
           <div>
             <h2 className="text-3xl md:text-4xl font-semibold text-text-main mb-2 tracking-tight">
-              {t('Parkdakı avtomobillər')}
+              {t('Seçilmiş avtomobillər')}
             </h2>
             <p className="text-text-muted max-w-xl">
-              {t('Qiymətlər günlük göstərilir. 3 gündən yuxarı icarədə endirim avtomatik düşür.')}
+              {t('Qiymətlər günlükdür. 3 gündən çox icarələrdə endirim avtomatik tətbiq olunur.')}
             </p>
           </div>
-          <Link to="/cars" className="flex items-center gap-2 text-primary font-medium hover:text-primary-hover">
+          <PrefetchLink
+            to="/cars"
+            className="flex items-center gap-2 text-primary font-medium hover:text-primary-hover"
+          >
             <span>{t('Bütün avtomobillər')}</span>
             <ArrowRight className="w-4 h-4" />
-          </Link>
+          </PrefetchLink>
         </div>
 
         <div className="flex overflow-x-auto pb-3 mb-6 -mx-4 px-4 md:mx-0 md:px-0 gap-2 no-scrollbar">

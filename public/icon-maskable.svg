@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Nuran Rent a Car">
+  <rect width="512" height="512" fill="#050505" />
+  <path
+    d="M200 320V192l112 128V192"
+    fill="none"
+    stroke="#D4AF37"
+    stroke-width="24"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

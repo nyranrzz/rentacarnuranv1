@@ -6,9 +6,9 @@ import { business } from '../../config/business';
 export function Footer() {
   const { t } = useLanguage();
   return (
-    <footer className="bg-surface-light border-t border-border-subtle pt-16 pb-8">
+    <footer className="bg-surface-light border-t border-border-subtle pt-12 pb-8">
       <div className="container mx-auto px-4 md:px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+        <div className="grid grid-cols-1 gap-10 mb-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-6">
             <Link to="/" className="text-2xl font-bold tracking-tighter text-text-main flex items-center gap-2">
               NURAN <span className="text-primary font-medium tracking-normal text-sm border border-primary/30 px-2 py-0.5 rounded-full bg-primary/10">RENT A CAR</span>

@@ -32,14 +32,26 @@ export interface PriceBreakdown {
   discountAmount: number;
   rentalTotal: number;
   servicesTotal: number;
+  /** Flat fee for delivering the car to an address instead of the branch. */
+  deliveryFee: number;
   total: number;
   deposit: number;
+}
+
+/**
+ * Extra, non-optional charges that depend on where the car is handed over.
+ * Collecting the car from the branch is always free, so only the address
+ * delivery needs to be modelled.
+ */
+export interface RentalOptions {
+  addressDelivery?: boolean;
 }
 
 export function calculatePrice(
   car: Car,
   days: number,
-  services: ServicesSelection
+  services: ServicesSelection,
+  options: RentalOptions = {}
 ): PriceBreakdown {
   const safeDays = Math.max(days, 1);
   const rentalSubtotal = car.pricePerDay * safeDays;
@@ -55,6 +67,8 @@ export function calculatePrice(
   if (services.fullInsurance) servicesTotal += sp.fullInsurancePerDay * safeDays;
   if (services.gps) servicesTotal += sp.gpsPerDay * safeDays;
 
+  const deliveryFee = options.addressDelivery ? sp.addressDelivery : 0;
+
   return {
     days: safeDays,
     dailyRate: car.pricePerDay,
@@ -63,7 +77,8 @@ export function calculatePrice(
     discountAmount,
     rentalTotal,
     servicesTotal,
-    total: rentalTotal + servicesTotal,
+    deliveryFee,
+    total: rentalTotal + servicesTotal + deliveryFee,
     deposit: car.deposit,
   };
 }

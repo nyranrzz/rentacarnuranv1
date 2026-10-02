@@ -1,9 +1,10 @@
 import { memo } from 'react';
 import { MediaImage } from '../../components/ui/MediaImage';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { Car } from '../../types';
 import { Settings, Users, Fuel, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../../i18n';
+import { PrefetchLink } from '../ui/PrefetchLink';
 
 interface CarCardProps {
   car: Car;
@@ -60,19 +61,19 @@ export const CarCard = memo(function CarCard({ car }: CarCardProps) {
         </div>
 
         <div className="mt-auto flex gap-3">
-          <Link
+          <PrefetchLink
             to={`/cars/${car.id}${search}`}
             className="flex-1 border border-border-subtle hover:border-text-main text-text-main text-center py-3 rounded-xl text-sm font-medium transition-colors"
           >
             {t('Ətraflı')}
-          </Link>
-          <Link
+          </PrefetchLink>
+          <PrefetchLink
             to={`/reservation/${car.id}${search}`}
             className="flex-[2] bg-primary text-background hover:bg-primary-hover flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-colors"
           >
             <span>{t('Rezervasiya')}</span>
             <ArrowRight className="w-4 h-4" />
-          </Link>
+          </PrefetchLink>
         </div>
       </div>
     </div>

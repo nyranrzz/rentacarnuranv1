@@ -1,5 +1,6 @@
 import { business } from '../config/business';
 import { calculateRentalDays } from './pricing';
+import { todayISO } from './dates';
 
 export function normalizePhone(phone: string): string {
   return phone.replace(/[\s\-()]/g, '');
@@ -9,22 +10,6 @@ export function isValidAzerbaijanPhone(phone: string): boolean {
   const cleaned = normalizePhone(phone);
   // +994XXXXXXXXX or 994XXXXXXXXX or 0XXXXXXXXX (local mobile)
   return /^(\+?994|0)?(50|51|55|70|77|99|10)\d{7}$/.test(cleaned);
-}
-
-export function formatPhoneForDisplay(phone: string): string {
-  const cleaned = normalizePhone(phone).replace(/^\+/, '');
-  if (cleaned.startsWith('994') && cleaned.length === 12) {
-    return `+${cleaned.slice(0, 3)} ${cleaned.slice(3, 5)} ${cleaned.slice(5, 8)} ${cleaned.slice(8, 10)} ${cleaned.slice(10)}`;
-  }
-  return phone;
-}
-
-export function toWhatsAppDigits(phone: string): string {
-  let cleaned = normalizePhone(phone).replace(/^\+/, '');
-  if (cleaned.startsWith('0') && cleaned.length === 10) {
-    cleaned = `994${cleaned.slice(1)}`;
-  }
-  return cleaned;
 }
 
 export interface DateStepErrors extends Record<string, string | undefined> {
@@ -42,7 +27,10 @@ export function validateDateStep(input: {
   isAvailable: boolean;
 }): DateStepErrors {
   const errors: DateStepErrors = {};
-  const today = new Date().toISOString().slice(0, 10);
+  // Local calendar day, matching the picker. `toISOString()` would be UTC and
+  // would wrongly allow a "yesterday" pick in the hours after midnight in Baku
+  // (UTC+4).
+  const today = todayISO();
 
   if (!input.location) errors.location = 'Götürmə yeri seçilməlidir.';
   if (!input.pickup) errors.pickup = 'Götürmə tarixi tələb olunur.';

@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useLanguage } from '../../i18n';
+import { PrefetchLink } from '../ui/PrefetchLink';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 /**
@@ -78,28 +79,31 @@ export function Navbar() {
           {/* Desktop Nav */}
           <nav className="hidden lg:flex items-center gap-8">
             {navLinks.map((link) => (
-              <Link
+              <PrefetchLink
                 key={link.name}
                 to={link.path}
                 className={cn(
-                  'text-sm font-medium transition-colors hover:text-primary',
+                  'relative text-sm font-medium transition-colors hover:text-primary',
+                  // Underline grows out of the left edge on hover — a quiet
+                  // affordance that costs no extra markup.
+                  'after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-primary after:transition-[width] after:duration-300 hover:after:w-full',
                   location.pathname === link.path ? 'text-primary' : 'text-text-muted'
                 )}
               >
                 {t(link.name)}
-              </Link>
+              </PrefetchLink>
             ))}
           </nav>
 
           <div className="hidden lg:flex items-center gap-6">
             <LanguageSwitcher />
             
-            <Link
+            <PrefetchLink
               to="/cars"
               className="bg-primary text-background px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-primary-hover transition-colors"
             >
               {t('Rezervasiya et')}
-            </Link>
+            </PrefetchLink>
           </div>
 
           {/* Mobile menu toggle */}
@@ -114,8 +118,12 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Nav */}
+      {/* Mobile Nav.
+          `inert` while closed: the panel is only moved off-screen, so without
+          it every link would stay in the tab order and in the accessibility
+          tree even though nothing of it is visible. */}
       <div
+        inert={!mobileMenuOpen}
         className={cn(
           'fixed inset-0 top-[72px] bg-background/95 backdrop-blur-xl z-40 lg:hidden transition-transform duration-300 ease-in-out flex flex-col',
           mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
@@ -123,7 +131,7 @@ export function Navbar() {
       >
         <div className="flex flex-col p-6 gap-6">
           {navLinks.map((link) => (
-            <Link
+            <PrefetchLink
               key={link.name}
               to={link.path}
               onClick={() => setMobileMenuOpen(false)}
@@ -133,16 +141,16 @@ export function Navbar() {
               )}
             >
               {t(link.name)}
-            </Link>
+            </PrefetchLink>
           ))}
           <div className="h-px w-full bg-border-subtle my-4" />
-          <Link
+          <PrefetchLink
             to="/cars"
             onClick={() => setMobileMenuOpen(false)}
             className="bg-primary text-background text-center px-6 py-3 rounded-full text-sm font-bold w-full"
           >
             {t('Rezervasiya et')}
-          </Link>
+          </PrefetchLink>
           
           <LanguageSwitcher variant="mobile" className="mt-4" />
         </div>

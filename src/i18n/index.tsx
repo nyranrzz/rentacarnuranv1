@@ -75,14 +75,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = language;
     const titles: Record<Language, string> = {
-      az: 'Nuran Rent a Car — Avtomobil icarəsi',
-      en: 'Nuran Rent a Car — Car rental',
-      ru: 'Nuran Rent a Car — Прокат автомобилей',
+      az: 'Nuran Rent a Car — Bakıda premium avtomobil icarəsi',
+      en: 'Nuran Rent a Car — Premium car rental in Baku',
+      ru: 'Nuran Rent a Car — Премиальный прокат автомобилей в Баку',
     };
     const descriptions: Record<Language, string> = {
-      az: 'Bakıda və Azərbaycanda etibarlı avtomobil icarəsi. Səyahətiniz üçün uyğun avtomobili seçin və onlayn rezervasiya edin.',
-      en: 'Reliable car rental in Baku and across Azerbaijan. Find the right car and book online.',
-      ru: 'Надёжный прокат автомобилей в Баку и по всему Азербайджану. Выберите автомобиль и забронируйте онлайн.',
+      az: 'Bakıda premium avtomobil icarəsi. Avtomobilinizi seçin, tarixləri qeyd edin və bir neçə dəqiqə ərzində onlayn rezerv edin. Aeroporta çatdırılma və 7/24 dəstək.',
+      en: 'Premium car rental in Baku. Choose your car, pick your dates and book online in minutes. Airport delivery and 24/7 support.',
+      ru: 'Премиальный прокат автомобилей в Баку. Выберите автомобиль, укажите даты и забронируйте онлайн за несколько минут. Подача в аэропорт и поддержка 24/7.',
     };
     document.title = titles[language];
     document

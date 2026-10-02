@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Raw boundary data downloaded by .mapgen/fetch.mjs (the generated
+# src/components/home/azerbaijanGeo.ts is committed).
+.mapgen/data/
