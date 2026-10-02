@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { MapPin, Search } from 'lucide-react';
 import { locations, HERO_IMAGE } from '../../data/mockData';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useLanguage } from '../../i18n';
 import { DateRangeFields } from '../ui/DateField';
 import { SelectField } from '../ui/SelectField';
@@ -9,6 +9,9 @@ import { MediaImage } from '../ui/MediaImage';
 
 export function Hero() {
   const navigate = useNavigate();
+  // The list is anchored to the whole field cell (icon included) so the panel
+  // is exactly as wide as the box the user tapped.
+  const locationCellRef = useRef<HTMLDivElement>(null);
   const [pickup, setPickup] = useState('');
   const [pickupDate, setPickupDate] = useState('');
   const [returnDate, setReturnDate] = useState('');
@@ -57,10 +60,14 @@ export function Hero() {
           onSubmit={handleSearch}
           className="mt-12 max-w-5xl bg-surface border border-border-subtle p-3 md:p-4 rounded-2xl flex flex-col lg:flex-row gap-3"
         >
-          <div className="flex-1 bg-surface-light border border-border-subtle rounded-xl p-3.5 flex items-center gap-3 focus-within:border-primary/40">
+          <div
+            ref={locationCellRef}
+            className="flex-1 bg-surface-light border border-border-subtle rounded-xl p-3.5 flex items-center gap-3 focus-within:border-primary/40"
+          >
             <MapPin className="text-primary w-5 h-5 shrink-0" />
             <SelectField
               className="flex-1 min-w-0"
+              anchorRef={locationCellRef}
               label={t('Götürmə yeri')}
               value={pickup}
               onChange={setPickup}
